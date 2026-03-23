@@ -1,0 +1,170 @@
+# ============================================================
+#  Python Quiz Game
+#  Description: A command-line trivia quiz game where the player
+#               answers multiple-choice questions, earns points,
+#               and gets a final score with a performance grade.
+# ============================================================
+
+import random
+import time
+
+# ── Question Bank ────────────────────────────────────────────
+QUESTIONS = [
+    {
+        "question": "What is the capital of France?",
+        "options":  ["A) Berlin", "B) Madrid", "C) Paris", "D) Rome"],
+        "answer":   "C"
+    },
+    {
+        "question": "Which planet is known as the Red Planet?",
+        "options":  ["A) Venus", "B) Mars", "C) Jupiter", "D) Saturn"],
+        "answer":   "B"
+    },
+    {
+        "question": "What is 12 x 12?",
+        "options":  ["A) 124", "B) 132", "C) 144", "D) 148"],
+        "answer":   "C"
+    },
+    {
+        "question": "Who wrote 'Romeo and Juliet'?",
+        "options":  ["A) Charles Dickens", "B) Jane Austen", "C) Mark Twain", "D) William Shakespeare"],
+        "answer":   "D"
+    },
+    {
+        "question": "What is the chemical symbol for water?",
+        "options":  ["A) WA", "B) H2O", "C) HO2", "D) OW"],
+        "answer":   "B"
+    },
+    {
+        "question": "Which country invented pizza?",
+        "options":  ["A) USA", "B) Greece", "C) Italy", "D) Spain"],
+        "answer":   "C"
+    },
+    {
+        "question": "How many sides does a hexagon have?",
+        "options":  ["A) 5", "B) 6", "C) 7", "D) 8"],
+        "answer":   "B"
+    },
+    {
+        "question": "What is the largest ocean on Earth?",
+        "options":  ["A) Atlantic", "B) Indian", "C) Arctic", "D) Pacific"],
+        "answer":   "D"
+    },
+    {
+        "question": "Which programming language is known as the 'language of the web' (frontend)?",
+        "options":  ["A) Python", "B) Java", "C) JavaScript", "D) C++"],
+        "answer":   "C"
+    },
+    {
+        "question": "What year did World War II end?",
+        "options":  ["A) 1943", "B) 1944", "C) 1945", "D) 1946"],
+        "answer":   "C"
+    },
+]
+
+# ── Helpers ──────────────────────────────────────────────────
+
+def print_banner():
+    print("=" * 50)
+    print("         🎯  PYTHON QUIZ GAME  🎯")
+    print("=" * 50)
+    print("  Answer each question by typing A, B, C, or D.")
+    print("  Let's see how well you do!\n")
+
+def get_grade(score, total):
+    pct = (score / total) * 100
+    if pct == 100:
+        return "S  🏆 Perfect Score!"
+    elif pct >= 80:
+        return "A  🌟 Excellent!"
+    elif pct >= 60:
+        return "B  👍 Good Job!"
+    elif pct >= 40:
+        return "C  😐 Keep Practicing"
+    else:
+        return "D  😬 Better Luck Next Time"
+
+def ask_question(number, q):
+    """Display a question and return True if answered correctly."""
+    print(f"Question {number}: {q['question']}")
+    for option in q["options"]:
+        print(f"  {option}")
+
+    while True:
+        answer = input("Your answer (A/B/C/D): ").strip().upper()
+        if answer in ("A", "B", "C", "D"):
+            break
+        print("  ⚠️  Please enter A, B, C, or D.")
+
+    if answer == q["answer"]:
+        print("  ✅ Correct!\n")
+        return True
+    else:
+        correct_text = next(o for o in q["options"] if o.startswith(q["answer"]))
+        print(f"  ❌ Wrong! The correct answer was: {correct_text}\n")
+        return False
+
+# ── Main Game Loop ────────────────────────────────────────────
+
+def play_quiz():
+    print_banner()
+
+    name = input("Enter your name: ").strip() or "Player"
+    print(f"\nWelcome, {name}! Get ready...\n")
+    time.sleep(1)
+
+    # Ask how many questions (up to the full bank)
+    max_q = len(QUESTIONS)
+    while True:
+        try:
+            num = int(input(f"How many questions would you like? (1–{max_q}): "))
+            if 1 <= num <= max_q:
+                break
+            print(f"  Please enter a number between 1 and {max_q}.")
+        except ValueError:
+            print("  Please enter a valid number.")
+
+    # Shuffle and pick questions
+    selected = random.sample(QUESTIONS, num)
+    score = 0
+    wrong_answers = []
+
+    print(f"\nStarting {num}-question quiz. Good luck!\n")
+    print("-" * 50)
+
+    for i, q in enumerate(selected, start=1):
+        correct = ask_question(i, q)
+        if correct:
+            score += 1
+        else:
+            wrong_answers.append(q)
+
+    # ── Results ──────────────────────────────────────────────
+    print("=" * 50)
+    print(f"         QUIZ COMPLETE — Results for {name}")
+    print("=" * 50)
+    print(f"  Score : {score} / {num}")
+    print(f"  Grade : {get_grade(score, num)}")
+    print()
+
+    if wrong_answers:
+        print("  Questions you missed:")
+        for q in wrong_answers:
+            correct_text = next(o for o in q["options"] if o.startswith(q["answer"]))
+            print(f"    • {q['question']}")
+            print(f"      Answer: {correct_text}")
+        print()
+
+    print("=" * 50)
+
+def main():
+    while True:
+        play_quiz()
+        again = input("Play again? (yes / no): ").strip().lower()
+        if again not in ("yes", "y"):
+            print("\nThanks for playing! Goodbye! 👋")
+            break
+        print()
+
+if __name__ == "__main__":
+    main()
